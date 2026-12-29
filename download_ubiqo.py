@@ -83,8 +83,12 @@ def subir_a_google_drive(file_path, web_app_url, token):
             r = requests.post(f"{web_app_url}?token={token}", json=payload, timeout=180)
             if r.status_code == 200:
                 result = r.json()
-                if result.get("status") == "success":
+                status = result.get("status")
+                if status == "success":
                     print(f"¡Éxito! Archivo guardado en Drive con nombre: {result.get('fileName')} (ID: {result.get('fileId')})")
+                    return True
+                elif status == "skipped":
+                    print(f"🔒 [OMITIDO SIN ERROR]: {result.get('message')} (Archivo respaldado: {result.get('fileName')})")
                     return True
                 else:
                     print(f"Error al subir (Intento {attempt}/{max_retries}): {result.get('message')}")
